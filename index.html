@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cerdas Cermat (CCM) Kelas 1 - 3 SD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-display: 'Fredoka', cursive, sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(135deg, #FEF9C3 0%, #E0F2FE 50%, #DCFCE7 100%);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Animasi Halus */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes bounceGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .animate-float {
+      animation: bounceGentle 2.5s ease-in-out infinite;
+    }
+
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* Efek tombol 3D ramah anak */
+    .btn-3d {
+      transition: all 0.15s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.16);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    .option-btn {
+      transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+      box-shadow: 0 4px 0 #CBD5E1;
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #94A3B8;
+      border-color: #38BDF8;
+    }
+    .option-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #94A3B8;
+    }
+
+    /* Status Jawaban */
+    .option-correct {
+      background-color: #22C55E !important;
+      border-color: #15803D !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 0 #15803D !important;
+    }
+    .option-correct .option-badge {
+      background-color: #FFFFFF !important;
+      color: #15803D !important;
+    }
+
+    .option-wrong {
+      background-color: #EF4444 !important;
+      border-color: #B91C1C !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 0 #B91C1C !important;
+    }
+    .option-wrong .option-badge {
+      background-color: #FFFFFF !important;
+      color: #B91C1C !important;
+    }
+
+    .option-dimmed {
+      opacity: 0.6;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -10px;
+      width: 10px;
+      height: 14px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 50;
+      animation: confettiFall linear forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-between p-3 sm:p-5">
+
+  <!-- Container Utama (Mobile-First Portrait) -->
+  <div class="w-full max-w-lg mx-auto flex flex-col flex-1 justify-between">
+
+    <!-- Top Navbar -->
+    <header class="flex items-center justify-between bg-white/90 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-sm border-2 border-white mb-3">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🏆</span>
+        <div>
+          <h1 class="font-display text-base sm:text-lg font-bold text-teal-800 leading-tight">Cerdas Cermat</h1>
+          <p class="text-[11px] font-bold text-amber-600 uppercase tracking-wider">Tingkat Bawah (Kelas 1–3)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Badge Level Aktif (Saat Kuis Berlangsung) -->
+        <span id="activeLevelHeaderBadge" class="hidden items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-200">
+          🌱 Level Mudah
+        </span>
+        <!-- Info Bank Soal -->
+        <span id="poolBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-700" title="Sisa soal baru yang belum dimainkan">
+          Bank: 100 Soal
+        </span>
+        <!-- Tombol Mute/Unmute -->
+        <button id="soundToggleBtn" onclick="toggleSound()" aria-label="Suara" class="p-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 transition active:scale-95">
+          <svg id="iconSoundOn" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconSoundOff" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: HALAMAN AWAL (START SCREEN) -->
+    <main id="startScreen" class="flex-1 flex flex-col justify-center items-center text-center bg-white/95 rounded-3xl p-5 sm:p-7 shadow-xl border-4 border-teal-100 animate-pop my-auto">
+      <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-300 to-orange-400 flex items-center justify-center text-4xl shadow-lg mb-3 animate-float border-4 border-white">
+        🎓
+      </div>
+      <span class="px-3.5 py-1 rounded-full bg-teal-100 text-teal-800 font-bold text-xs uppercase tracking-wider mb-1.5">
+        Latihan Kisi-Kisi CCM SD
+      </span>
+      <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mb-1.5">
+        Pilih Tingkatan Level!
+      </h2>
+      <p class="text-slate-600 text-xs sm:text-sm mb-4 leading-relaxed">
+        Setiap sesi mengambil soal secara merata dari <strong class="text-teal-700">5 mata pelajaran</strong> (IPAS, Matematika, Diniyah, B. Inggris, & Pancasila).
+      </p>
+
+      <!-- Pilihan 3 Tingkatan Level -->
+      <div id="levelSelectorContainer" class="w-full grid grid-cols-1 gap-2.5 mb-5 text-left">
+        <!-- Level Mudah (10 Soal) -->
+        <button type="button" onclick="selectLevel('mudah')" id="levelCard_mudah" class="level-card w-full flex items-center justify-between p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50/90 shadow-sm transition-all cursor-pointer">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-2xl shadow-xs shrink-0">
+              🌱
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <p class="font-display font-bold text-emerald-950 text-base">Level Mudah</p>
+                <span class="text-[11px] font-extrabold bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-md">10 Soal</span>
+              </div>
+              <p class="text-xs text-emerald-800 font-semibold">2 soal / mapel • Materi dasar kelas 1–3</p>
+            </div>
+          </div>
+          <span id="levelCheck_mudah" class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">✓</span>
+        </button>
+
+        <!-- Level Sedang (15 Soal) -->
+        <button type="button" onclick="selectLevel('sedang')" id="levelCard_sedang" class="level-card w-full flex items-center justify-between p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-300 transition-all cursor-pointer">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-amber-400 text-white flex items-center justify-center text-2xl shadow-xs shrink-0">
+              ⚡
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <p class="font-display font-bold text-slate-800 text-base">Level Sedang</p>
+                <span class="text-[11px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">15 Soal</span>
+              </div>
+              <p class="text-xs text-slate-600 font-semibold">3 soal / mapel • Tingkat kesulitan menengah</p>
+            </div>
+          </div>
+          <span id="levelCheck_sedang" class="w-6 h-6 rounded-full border-2 border-slate-300 text-transparent flex items-center justify-center text-xs font-bold">✓</span>
+        </button>
+
+        <!-- Level Sulit (20 Soal) -->
+        <button type="button" onclick="selectLevel('sulit')" id="levelCard_sulit" class="level-card w-full flex items-center justify-between p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-rose-300 transition-all cursor-pointer">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-rose-500 text-white flex items-center justify-center text-2xl shadow-xs shrink-0">
+              🔥
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <p class="font-display font-bold text-slate-800 text-base">Level Sulit</p>
+                <span class="text-[11px] font-extrabold bg-rose-100 text-rose-800 px-2 py-0.5 rounded-md">20 Soal</span>
+              </div>
+              <p class="text-xs text-slate-600 font-semibold">4 soal / mapel • Tantangan juara CCM</p>
+            </div>
+          </div>
+          <span id="levelCheck_sulit" class="w-6 h-6 rounded-full border-2 border-slate-300 text-transparent flex items-center justify-center text-xs font-bold">✓</span>
+        </button>
+      </div>
+
+      <!-- Ringkasan 5 Mapel -->
+      <div class="w-full flex flex-wrap justify-center gap-1.5 mb-5">
+        <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">🌿 IPAS</span>
+        <span class="text-[11px] font-bold bg-blue-100 text-blue-800 px-2.5 py-1 rounded-lg">🔢 Matematika</span>
+        <span class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg">🕌 Diniyah</span>
+        <span class="text-[11px] font-bold bg-purple-100 text-purple-800 px-2.5 py-1 rounded-lg">🔤 B. Inggris</span>
+        <span class="text-[11px] font-bold bg-rose-100 text-rose-800 px-2.5 py-1 rounded-lg">🇮🇩 Pancasila</span>
+      </div>
+
+      <button onclick="startNewGame()" class="btn-3d w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white font-display text-lg sm:text-xl font-bold tracking-wide flex items-center justify-center gap-2">
+        <span id="startBtnText">Mulai Level Mudah (10 Soal)</span>
+        <span class="text-2xl">🚀</span>
+      </button>
+    </main>
+
+    <!-- SCREEN 2: HALAMAN KUIS (QUIZ SCREEN) -->
+    <main id="quizScreen" class="hidden flex-1 flex flex-col justify-between">
+      <div>
+        <!-- Header Status Soal: Nomor, Mapel, Skor -->
+        <div class="bg-white/95 rounded-2xl p-3.5 shadow-sm border-2 border-white mb-3">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <!-- Nomor Soal -->
+            <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl">
+              <span class="text-xs font-bold text-slate-500">SOAL</span>
+              <span id="questionCounter" class="font-display text-base font-bold text-slate-800">1 / 10</span>
+            </div>
+
+            <!-- Badge Mata Pelajaran -->
+            <div id="subjectBadge" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-xs">
+              <span id="subjectIcon">🌿</span>
+              <span id="subjectName">IPAS</span>
+            </div>
+
+            <!-- Skor Sementara -->
+            <div class="flex items-center gap-1.5 bg-amber-100 px-3 py-1.5 rounded-xl">
+              <span class="text-sm">⭐</span>
+              <span id="liveScore" class="font-display text-base font-bold text-amber-800">0</span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-teal-400 to-emerald-500 rounded-full transition-all duration-300" style="width: 10%;"></div>
+          </div>
+        </div>
+
+        <!-- Kartu Pertanyaan -->
+        <div id="questionCard" class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-4 border-white mb-3.5 animate-pop">
+          <p id="topicTag" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
+            Materi: Alat Pernapasan Hewan
+          </p>
+          <h2 id="questionText" class="text-lg sm:text-xl font-extrabold text-slate-800 leading-snug">
+            Memuat pertanyaan...
+          </h2>
+        </div>
+
+        <!-- Daftar Pilihan Jawaban (A, B, C, D) -->
+        <div id="optionsContainer" class="flex flex-col gap-2.5 mb-3">
+          <!-- Tombol opsi akan dirender oleh JS -->
+        </div>
+      </div>
+
+      <!-- Kotak Umpan Balik Instan (Muncul setelah menjawab) -->
+      <div id="feedbackBox" class="hidden rounded-3xl p-4 sm:p-5 border-2 shadow-lg animate-pop mt-1">
+        <div class="flex items-start gap-3 mb-3">
+          <div id="feedbackIcon" class="w-10 h-10 rounded-2xl flex items-center justify-center text-2xl shrink-0 bg-white shadow-xs">
+            🎉
+          </div>
+          <div class="flex-1">
+            <h3 id="feedbackTitle" class="font-display text-lg font-bold leading-tight">
+              Hebat! Jawabanmu Benar!
+            </h3>
+            <p id="feedbackExplanation" class="text-sm font-semibold mt-1 leading-relaxed">
+              Penjelasan singkat muncul di sini.
+            </p>
+          </div>
+        </div>
+
+        <button id="nextBtn" onclick="nextQuestion()" class="btn-3d w-full py-3.5 px-5 rounded-2xl font-display text-lg font-bold text-white flex items-center justify-center gap-2">
+          <span id="nextBtnText">Soal Berikutnya</span>
+          <span>➡️</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- SCREEN 3: HALAMAN HASIL AKHIR (RESULT SCREEN) -->
+    <main id="resultScreen" class="hidden flex-1 flex flex-col justify-center items-center text-center bg-white/95 rounded-3xl p-6 sm:p-7 shadow-xl border-4 border-amber-100 animate-pop my-auto">
+      <div id="resultTrophy" class="w-22 h-22 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-amber-300 via-yellow-300 to-orange-300 flex items-center justify-center text-5xl shadow-lg mb-2.5 border-4 border-white animate-float">
+        🏆
+      </div>
+
+      <span id="resultLevelBadge" class="px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-xs uppercase tracking-wider mb-1.5">
+        🌱 Level Mudah (10 Soal)
+      </span>
+
+      <h2 id="resultHeading" class="font-display text-2xl sm:text-3xl font-bold text-slate-800">
+        Luar Biasa!
+      </h2>
+      <p id="resultSubtext" class="text-slate-600 text-sm sm:text-base mt-1 mb-4">
+        Kamu telah menyelesaikan kuis Cerdas Cermat!
+      </p>
+
+      <!-- Kartu Nilai Akhir & Rincian Per Mata Pelajaran -->
+      <div class="w-full bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-4 mb-4">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-amber-700">Nilai Akhir Kamu</p>
+        <div class="flex items-baseline justify-center gap-1 my-1">
+          <span id="finalScoreNumber" class="font-display text-5xl font-bold text-amber-600">100</span>
+          <span class="font-display text-lg font-bold text-amber-700">/ 100</span>
+        </div>
+        <p id="correctSummaryText" class="text-xs font-bold text-slate-600 mb-3">Benar 10 dari 10 soal</p>
+        <div id="subjectBreakdown" class="flex flex-col gap-1.5 text-left">
+          <!-- Rincian skor per mapel dirender oleh JS -->
+        </div>
+      </div>
+
+      <!-- Tombol Main Lagi & Ganti Level -->
+      <div class="w-full flex flex-col gap-2.5 mb-2.5">
+        <button onclick="startNewGame()" class="btn-3d w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-display text-lg sm:text-xl font-bold flex items-center justify-center gap-2">
+          <span>🔄</span>
+          <span>Main Lagi (Soal Baru)</span>
+        </button>
+
+        <button onclick="returnToHome()" class="w-full py-3 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-display text-base font-bold flex items-center justify-center gap-2 transition active:scale-98">
+          <span>🎚️</span>
+          <span>Ganti Tingkatan Level</span>
+        </button>
+      </div>
+
+      <p id="remainingPoolInfo" class="text-xs font-bold text-slate-400">
+        Soal berikutnya dijamin berbeda dari sesi ini!
+      </p>
+    </main>
+
+    <!-- Footer Sederhana -->
+    <footer class="text-center py-2 mt-2">
+      <p class="text-[11px] font-bold text-slate-500/80">
+        Kuis Cerdas Cermat (CCM) SD Kelas 1–3 • Belajar Jadi Menyenangkan ✨
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * KONFIGURASI TINGKATAN LEVEL (10 SOAL, 15 SOAL, 20 SOAL)
+     * ============================================================================
+     */
+    const LEVEL_CONFIG = {
+      mudah: {
+        id: 'mudah',
+        label: 'Level Mudah',
+        icon: '🌱',
+        totalQuestions: 10,
+        perSubject: 2,
+        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        cardBorder: 'border-emerald-500 bg-emerald-50/90',
+        checkBg: 'bg-emerald-600 text-white border-emerald-600'
+      },
+      sedang: {
+        id: 'sedang',
+        label: 'Level Sedang',
+        icon: '⚡',
+        totalQuestions: 15,
+        perSubject: 3,
+        badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+        cardBorder: 'border-amber-500 bg-amber-50/90',
+        checkBg: 'bg-amber-500 text-white border-amber-500'
+      },
+      sulit: {
+        id: 'sulit',
+        label: 'Level Sulit',
+        icon: '🔥',
+        totalQuestions: 20,
+        perSubject: 4,
+        badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
+        cardBorder: 'border-rose-500 bg-rose-50/90',
+        checkBg: 'bg-rose-600 text-white border-rose-600'
+      }
+    };
+
+    /**
+     * ============================================================================
+     * BANK SOAL LENGKAP (100 SOAL: 20 SOAL PER MATA PELAJARAN)
+     * Masing-masing mapel memiliki soal bertingkat: 'mudah', 'sedang', dan 'sulit'
+     * Seluruh soal disusun sesuai kisi-kisi CCM Tingkat Bawah (Kelas 1 - 3 SD)
+     * ============================================================================
+     */
+    const QUESTION_BANK = [
+      // ==================== 1. IPAS (20 SOAL) ====================
+      {
+        id: "ipas_1",
+        subject: "IPAS",
+        difficulty: "mudah",
+        topic: "Jenis hewan berdasarkan makanannya",
+        question: "Kambing, kelinci, dan sapi hanya memakan tumbuhan. Hewan pemakan tumbuhan disebut...",
+        options: ["Herbivora", "Karnivora", "Omnivora", "Insektivora"],
+        answer: "Herbivora",
+        explanation: "Herbivora adalah kelompok hewan yang makanannya berupa tumbuhan seperti rumput dan daun."
+      },
+      {
+        id: "ipas_2",
+        subject: "IPAS",
+        difficulty: "mudah",
+        topic: "Jenis hewan berdasarkan makanannya",
+        question: "Harimau dan singa memiliki gigi taring tajam untuk mengoyak daging. Mereka termasuk hewan...",
+        options: ["Karnivora", "Herbivora", "Omnivora", "Pemakan biji"],
+        answer: "Karnivora",
+        explanation: "Karnivora adalah hewan pemakan daging yang biasanya memiliki gigi taring tajam dan cakar kuat."
+      },
+      {
+        id: "ipas_3",
+        subject: "IPAS",
+        difficulty: "mudah",
+        topic: "Alat pernapasan hewan",
+        question: "Ikan dapat hidup dan bernapas di dalam air karena menggunakan...",
+        options: ["Insang", "Paru-paru", "Trakea", "Kulit basah"],
+        answer: "Insang",
+        explanation: "Insang berfungsi menyaring oksigen yang terlarut di dalam air agar ikan dapat bernapas."
+      },
+      {
+        id: "ipas_4",
+        subject: "IPAS",
+        difficulty: "mudah",
+        topic: "Cara berkembang biak hewan",
+        question: "Hewan di bawah ini yang berkembang biak dengan cara bertelur (ovipar) adalah...",
+        options: ["Ayam dan penyu", "Kucing dan sapi", "Kambing dan kuda", "Kelinci dan paus"],
+        answer: "Ayam dan penyu",
+        explanation: "Ayam dan penyu berkembang biak dengan cara bertelur, sedangkan kucing, sapi, dan kelinci melahirkan."
+      },
+      {
+        id: "ipas_5",
+        subject: "IPAS",
+        difficulty: "mudah",
+        topic: "Bagian tumbuhan dan fungsinya",
+        question: "Bagian tumbuhan yang berada di dalam tanah dan berfungsi menyerap air serta mineral adalah...",
+        options: ["Akar", "Daun", "Bunga", "Buah"],
+        answer: "Akar",
+        explanation: "Akar menancap di tanah untuk memperkokoh tumbuhan sekaligus menyerap air dan zat hara."
+      },
+      {
+        id: "ipas_6",
+        subject: "IPAS",
+        difficulty: "mudah",
+        topic: "Habitat hewan",
+        question: "Unta memiliki punuk untuk menyimpan cadangan lemak dan mampu bertahan hidup di habitat yang kering, yaitu...",
+        options: ["Gurun pasir", "Kutub es", "Hutan bakau", "Laut dalam"],
+        answer: "Gurun pasir",
+        explanation: "Gurun pasir sangat panas dan jarang air, sehingga unta beradaptasi dengan punuk dan bulu mata panjang."
+      },
+      {
+        id: "ipas_7",
+        subject: "IPAS",
+        difficulty: "mudah",
+        topic: "Bagian tumbuhan dan manfaatnya",
+        question: "Bagian tumbuhan yang sering dimanfaatkan manusia sebagai sayur untuk membuat mata sehat karena kaya vitamin A adalah...",
+        options: ["Wortel (umbi akar)", "Batang bambu", "Kulit kayu", "Duri mawar"],
+        answer: "Wortel (umbi akar)",
+        explanation: "Wortel adalah umbi akar yang kaya akan vitamin A yang sangat baik untuk kesehatan mata."
+      },
+      {
+        id: "ipas_8",
+        subject: "IPAS",
+        difficulty: "sedang",
+        topic: "Jenis hewan berdasarkan makanannya",
+        question: "Ayam dan bebek memakan biji-bijian sekaligus cacing kecil. Hewan pemakan tumbuhan dan daging disebut...",
+        options: ["Omnivora", "Herbivora", "Karnivora", "Vegetaria"],
+        answer: "Omnivora",
+        explanation: "Omnivora adalah hewan pemakan segala, baik tumbuhan (biji/buah) maupun hewan lain (daging/serangga)."
+      },
+      {
+        id: "ipas_9",
+        subject: "IPAS",
+        difficulty: "sedang",
+        topic: "Alat pernapasan hewan",
+        question: "Belalang dan kupu-kupu termasuk kelompok serangga. Alat pernapasan serangga adalah...",
+        options: ["Trakea", "Insang", "Paru-paru", "Sirip"],
+        answer: "Trakea",
+        explanation: "Serangga bernapas menggunakan pembuluh-pembuluh udara halus di tubuhnya yang disebut trakea."
+      },
+      {
+        id: "ipas_10",
+        subject: "IPAS",
+        difficulty: "sedang",
+        topic: "Metamorfosis kupu-kupu",
+        question: "Urutan daur hidup (metamorfosis) kupu-kupu yang benar adalah...",
+        options: [
+          "Telur → Ulat → Kepompong → Kupu-kupu",
+          "Telur → Kepompong → Ulat → Kupu-kupu",
+          "Ulat → Telur → Kepompong → Kupu-kupu",
+          "Telur → Berudu → Kepompong → Kupu-kupu"
+        ],
+        answer: "Telur → Ulat → Kepompong → Kupu-kupu",
+        explanation: "Kupu-kupu bertelur, menetas menjadi ulat (larva), berubah menjadi kepompong (pupa), lalu menjadi kupu-kupu."
+      },
+      {
+        id: "ipas_11",
+        subject: "IPAS",
+        difficulty: "sedang",
+        topic: "Metamorfosis katak",
+        question: "Pada daur hidup katak, setelah telur menetas akan berubah menjadi hewan kecil berekor yang hidup di air, disebut...",
+        options: ["Berudu (kecebong)", "Ulat", "Jentik-jentik", "Nimfa"],
+        answer: "Berudu (kecebong)",
+        explanation: "Telur katak menetas menjadi berudu atau kecebong yang bernapas dengan insang sebelum tumbuh kaki."
+      },
+      {
+        id: "ipas_12",
+        subject: "IPAS",
+        difficulty: "sedang",
+        topic: "Metamorfosis nyamuk",
+        question: "Nyamuk bertelur di genangan air. Telur nyamuk kemudian menetas menjadi...",
+        options: ["Jentik-jentik (tempayak)", "Berudu", "Ulat bulu", "Kepompong"],
+        answer: "Jentik-jentik (tempayak)",
+        explanation: "Urutan metamorfosis nyamuk adalah: Telur → Jentik-jentik → Pupa → Nyamuk dewasa."
+      },
+      {
+        id: "ipas_13",
+        subject: "IPAS",
+        difficulty: "sedang",
+        topic: "Bagian tumbuhan dan fungsinya",
+        question: "Tempat berlangsungnya proses memasak makanan (fotosintesis) pada tumbuhan hijau adalah...",
+        options: ["Daun", "Batang", "Akar", "Biji"],
+        answer: "Daun",
+        explanation: "Daun memiliki zat hijau daun (klorofil) yang membantu membuat makanan dengan bantuan sinar matahari."
+      },
+      {
+        id: "ipas_14",
+        subject: "IPAS",
+        difficulty: "sulit",
+        topic: "Alat pernapasan hewan",
+        question: "Lumba-lumba dan paus hidup di laut, tetapi sering muncul ke permukaan air untuk menghirup udara karena keduanya bernapas dengan...",
+        options: ["Paru-paru", "Insang", "Trakea", "Kulit"],
+        answer: "Paru-paru",
+        explanation: "Lumba-lumba dan paus adalah mamalia laut yang bernapas menggunakan paru-paru, bukan insang."
+      },
+      {
+        id: "ipas_15",
+        subject: "IPAS",
+        difficulty: "sulit",
+        topic: "Alat pernapasan hewan",
+        question: "Katak dewasa dapat hidup di darat dan di air (amfibi). Alat pernapasan katak dewasa adalah...",
+        options: ["Paru-paru dan kulit yang lembap", "Insang dan trakea", "Insang dan sirip", "Trakea dan paru-paru"],
+        answer: "Paru-paru dan kulit yang lembap",
+        explanation: "Saat masih berudu katak bernapas dengan insang, tetapi setelah dewasa bernapas dengan paru-paru dan kulitnya yang basah."
+      },
+      {
+        id: "ipas_16",
+        subject: "IPAS",
+        difficulty: "sulit",
+        topic: "Cara berkembang biak hewan",
+        question: "Beberapa jenis ular seperti ular boa dan kadal bertelur di dalam tubuh induknya lalu menetas saat keluar. Cara ini disebut...",
+        options: ["Ovovivipar (bertelur melahirkan)", "Ovipar (bertelur)", "Vivipar (melahirkan)", "Membelah diri"],
+        answer: "Ovovivipar (bertelur melahirkan)",
+        explanation: "Ovovivipar adalah perkembangbiakan dengan cara bertelur sekaligus melahirkan anak."
+      },
+      {
+        id: "ipas_17",
+        subject: "IPAS",
+        difficulty: "sulit",
+        topic: "Habitat hewan",
+        question: "Beruang kutub dan penguin mampu bertahan hidup di daerah bersalju yang sangat dingin karena memiliki...",
+        options: ["Lapisan lemak tebal di bawah kulit", "Sirip lebar seperti kipas", "Punuk penyimpan air", "Cangkang keras di punggung"],
+        answer: "Lapisan lemak tebal di bawah kulit",
+        explanation: "Lapisan lemak tebal dan bulu yang rapat menjaga tubuh hewan kutub tetap hangat di suhu beku."
+      },
+      {
+        id: "ipas_18",
+        subject: "IPAS",
+        difficulty: "sulit",
+        topic: "Metamorfosis kupu-kupu",
+        question: "Pada tahap manakah dalam metamorfosis kupu-kupu hewan tersebut berpuasa (tidak makan) dan terbungkus di dalam sarang?",
+        options: ["Kepompong (pupa)", "Ulat (larva)", "Telur", "Kupu-kupu dewasa"],
+        answer: "Kepompong (pupa)",
+        explanation: "Saat menjadi kepompong (pupa), ulat berhenti makan dan mengalami perubahan bentuk tubuh menjadi kupu-kupu."
+      },
+      {
+        id: "ipas_19",
+        subject: "IPAS",
+        difficulty: "sulit",
+        topic: "Bagian tumbuhan dan fungsinya",
+        question: "Bagian tumbuhan yang berfungsi sebagai alat perkembangbiakan karena memiliki putik dan benang sari adalah...",
+        options: ["Bunga", "Batang", "Akar", "Ranting"],
+        answer: "Bunga",
+        explanation: "Bunga memiliki benang sari dan putik untuk proses penyerbukan yang nantinya menghasilkan buah dan biji."
+      },
+      {
+        id: "ipas_20",
+        subject: "IPAS",
+        difficulty: "sulit",
+        topic: "Bagian tumbuhan dan manfaatnya",
+        question: "Batang tumbuhan berfungsi mengangkut air dari akar ke daun serta mengedarkan makanan. Contoh tumbuhan yang batangnya dimanfaatkan sebagai bahan pembuat gula pasir adalah...",
+        options: ["Tebu", "Bayam", "Melati", "Mangga"],
+        answer: "Tebu",
+        explanation: "Batang tanaman tebu mengandung cairan manis yang diolah menjadi gula pasir."
+      },
+
+      // ==================== 2. MATEMATIKA (20 SOAL) ====================
+      {
+        id: "mtk_1",
+        subject: "Matematika",
+        difficulty: "mudah",
+        topic: "Penjumlahan dan pengurangan",
+        question: "Hasil dari 145 + 132 adalah...",
+        options: ["277", "267", "287", "275"],
+        answer: "277",
+        explanation: "Satuan: 5+2=7, Puluhan: 4+3=7, Ratusan: 1+1=2. Jadi hasilnya 277."
+      },
+      {
+        id: "mtk_2",
+        subject: "Matematika",
+        difficulty: "mudah",
+        topic: "Penjumlahan dan pengurangan",
+        question: "Hasil pengurangan dari 250 - 125 adalah...",
+        options: ["125", "135", "115", "175"],
+        answer: "125",
+        explanation: "250 dikurangi 100 sama dengan 150, lalu dikurangi 25 sama dengan 125."
+      },
+      {
+        id: "mtk_3",
+        subject: "Matematika",
+        difficulty: "mudah",
+        topic: "Perkalian",
+        question: "Bentuk perkalian dari penjumlahan berulang 6 + 6 + 6 + 6 adalah...",
+        options: ["4 × 6 = 24", "6 × 6 = 36", "4 × 4 = 16", "3 × 6 = 18"],
+        answer: "4 × 6 = 24",
+        explanation: "Angka 6 dijumlahkan sebanyak 4 kali, sehingga ditulis 4 × 6 = 24."
+      },
+      {
+        id: "mtk_4",
+        subject: "Matematika",
+        difficulty: "mudah",
+        topic: "Perkalian",
+        question: "Hasil perkalian dari 7 × 5 adalah...",
+        options: ["35", "30", "40", "25"],
+        answer: "35",
+        explanation: "7 × 5 sama dengan 5 + 5 + 5 + 5 + 5 + 5 + 5 = 35."
+      },
+      {
+        id: "mtk_5",
+        subject: "Matematika",
+        difficulty: "mudah",
+        topic: "Satuan waktu (minggu dan hari)",
+        question: "1 minggu ada 7 hari. Jika Budi berlibur ke rumah nenek selama 3 minggu, berapa hari Budi berlibur?",
+        options: ["21 hari", "14 hari", "28 hari", "10 hari"],
+        answer: "21 hari",
+        explanation: "3 minggu × 7 hari = 21 hari."
+      },
+      {
+        id: "mtk_6",
+        subject: "Matematika",
+        difficulty: "mudah",
+        topic: "Menghitung lama waktu",
+        question: "Ayah mulai mencuci mobil pukul 08.00 pagi dan selesai pukul 10.00 pagi. Lama Ayah mencuci mobil adalah...",
+        options: ["2 jam", "1 jam", "3 jam", "4 jam"],
+        answer: "2 jam",
+        explanation: "Dari pukul 08.00 sampai pukul 10.00 selisihnya adalah 10 - 8 = 2 jam."
+      },
+      {
+        id: "mtk_7",
+        subject: "Matematika",
+        difficulty: "sedang",
+        topic: "Operasi hitung campuran",
+        question: "Hitunglah hasil dari: 45 + 25 - 30 = ...",
+        options: ["40", "30", "50", "35"],
+        answer: "40",
+        explanation: "Kerjakan dari kiri: 45 + 25 = 70. Kemudian 70 - 30 = 40."
+      },
+      {
+        id: "mtk_8",
+        subject: "Matematika",
+        difficulty: "sedang",
+        topic: "Operasi hitung campuran",
+        question: "Hasil dari 60 - 18 + 20 adalah...",
+        options: ["62", "52", "72", "58"],
+        answer: "62",
+        explanation: "60 - 18 = 42, lalu 42 + 20 = 62."
+      },
+      {
+        id: "mtk_9",
+        subject: "Matematika",
+        difficulty: "sedang",
+        topic: "Soal cerita matematika",
+        question: "Ibu membeli 4 keranjang jeruk. Setiap keranjang berisi 8 buah jeruk. Berapa jumlah seluruh jeruk Ibu?",
+        options: ["32 buah", "12 buah", "24 buah", "36 buah"],
+        answer: "32 buah",
+        explanation: "4 keranjang × 8 jeruk = 32 buah jeruk."
+      },
+      {
+        id: "mtk_10",
+        subject: "Matematika",
+        difficulty: "sedang",
+        topic: "Soal cerita matematika",
+        question: "Dina memiliki 42 permen. Sebanyak 15 permen diberikan kepada adiknya. Sisa permen Dina sekarang adalah...",
+        options: ["27 permen", "37 permen", "23 permen", "57 permen"],
+        answer: "27 permen",
+        explanation: "Karena diberikan, jumlah permen berkurang: 42 - 15 = 27 permen."
+      },
+      {
+        id: "mtk_11",
+        subject: "Matematika",
+        difficulty: "sedang",
+        topic: "Satuan waktu (minggu dan hari)",
+        question: "28 hari sama lamanya dengan ... minggu.",
+        options: ["4 minggu", "3 minggu", "5 minggu", "2 minggu"],
+        answer: "4 minggu",
+        explanation: "28 hari dibagi 7 hari = 4 minggu (4 × 7 = 28)."
+      },
+      {
+        id: "mtk_12",
+        subject: "Matematika",
+        difficulty: "sedang",
+        topic: "Menghitung lama waktu",
+        question: "Siti belajar mulai pukul 19.00 selama 1 jam 30 menit. Pukul berapa Siti selesai belajar?",
+        options: ["Pukul 20.30", "Pukul 20.00", "Pukul 21.00", "Pukul 19.30"],
+        answer: "Pukul 20.30",
+        explanation: "Pukul 19.00 ditambah 1 jam menjadi 20.00, ditambah 30 menit menjadi pukul 20.30."
+      },
+      {
+        id: "mtk_13",
+        subject: "Matematika",
+        difficulty: "sulit",
+        topic: "Operasi hitung campuran",
+        question: "Hitunglah hasil dari: 35 + 4 × 5 = ...",
+        options: ["55", "195", "44", "65"],
+        answer: "55",
+        explanation: "Ingat! Perkalian dikerjakan lebih dulu daripada penjumlahan: 4 × 5 = 20, lalu 35 + 20 = 55."
+      },
+      {
+        id: "mtk_14",
+        subject: "Matematika",
+        difficulty: "sulit",
+        topic: "Operasi hitung campuran",
+        question: "Hasil dari 80 - 6 × 7 adalah...",
+        options: ["38", "42", "48", "32"],
+        answer: "38",
+        explanation: "Kerjakan perkalian terlebih dahulu: 6 × 7 = 42. Kemudian 80 - 42 = 38."
+      },
+      {
+        id: "mtk_15",
+        subject: "Matematika",
+        difficulty: "sulit",
+        topic: "Penjumlahan dan pengurangan",
+        question: "Hasil dari 405 - 168 + 123 adalah...",
+        options: ["360", "350", "370", "340"],
+        answer: "360",
+        explanation: "405 - 168 = 237. Kemudian 237 + 123 = 360."
+      },
+      {
+        id: "mtk_16",
+        subject: "Matematika",
+        difficulty: "sulit",
+        topic: "Soal cerita matematika",
+        question: "Pak Ali memanen 5 kotak mangga. Tiap kotak berisi 9 buah mangga. Jika 12 buah mangga diberikan kepada tetangga, sisa mangga Pak Ali adalah...",
+        options: ["33 buah", "45 buah", "57 buah", "27 buah"],
+        answer: "33 buah",
+        explanation: "Total mangga = 5 × 9 = 45 buah. Diberikan 12 buah, sisanya 45 - 12 = 33 buah."
+      },
+      {
+        id: "mtk_17",
+        subject: "Matematika",
+        difficulty: "sulit",
+        topic: "Soal cerita matematika",
+        question: "Di perpustakaan ada 125 buku cerita. Hari ini dipinjam siswa sebanyak 38 buku, lalu datang sumbangan 25 buku baru. Jumlah buku cerita sekarang adalah...",
+        options: ["112 buku", "138 buku", "102 buku", "163 buku"],
+        answer: "112 buku",
+        explanation: "125 - 38 = 87 buku. Ditambah 25 buku baru menjadi 87 + 25 = 112 buku."
+      },
+      {
+        id: "mtk_18",
+        subject: "Matematika",
+        difficulty: "sulit",
+        topic: "Satuan waktu (minggu dan hari)",
+        question: "2 minggu ditambah 10 hari sama dengan ... hari.",
+        options: ["24 hari", "17 hari", "20 hari", "31 hari"],
+        answer: "24 hari",
+        explanation: "2 minggu = 2 × 7 = 14 hari. Ditambah 10 hari menjadi 14 + 10 = 24 hari."
+      },
+      {
+        id: "mtk_19",
+        subject: "Matematika",
+        difficulty: "sulit",
+        topic: "Menghitung lama waktu",
+        question: "Kereta api berangkat dari stasiun pukul 07.45 pagi dan tiba di tujuan pukul 10.15 pagi. Lama perjalanan kereta api adalah...",
+        options: ["2 jam 30 menit", "3 jam 30 menit", "2 jam 15 menit", "1 jam 45 menit"],
+        answer: "2 jam 30 menit",
+        explanation: "Dari 07.45 ke 09.45 adalah 2 jam. Dari 09.45 ke 10.15 adalah 30 menit. Total 2 jam 30 menit."
+      },
+      {
+        id: "mtk_20",
+        subject: "Matematika",
+        difficulty: "sulit",
+        topic: "Perkalian",
+        question: "Bilangan berapakah yang jika dikalikan dengan 8 hasilnya 72?",
+        options: ["9", "8", "7", "6"],
+        answer: "9",
+        explanation: "9 × 8 = 72 (atau 72 : 8 = 9)."
+      },
+
+      // ==================== 3. DINIYAH (20 SOAL) ====================
+      {
+        id: "din_1",
+        subject: "Diniyah",
+        difficulty: "mudah",
+        topic: "Nama-nama nabi dan mukjizatnya",
+        question: "Nabi yang diberi mukjizat oleh Allah Swt. dapat membelah Laut Merah dengan tongkatnya adalah...",
+        options: ["Nabi Musa a.s.", "Nabi Nuh a.s.", "Nabi Ibrahim a.s.", "Nabi Isa a.s."],
+        answer: "Nabi Musa a.s.",
+        explanation: "Atas izin Allah, tongkat Nabi Musa a.s. membelah Laut Merah untuk menyelamatkan kaumnya dari kejaran Fir'aun."
+      },
+      {
+        id: "din_2",
+        subject: "Diniyah",
+        difficulty: "mudah",
+        topic: "Nama-nama nabi dan mukjizatnya",
+        question: "Mukjizat terbesar yang diturunkan Allah Swt. kepada Nabi Muhammad saw. adalah...",
+        options: ["Kitab suci Al-Qur'an", "Membuat kapal besar", "Tidak hangus dibakar api", "Berbicara dengan hewan"],
+        answer: "Kitab suci Al-Qur'an",
+        explanation: "Al-Qur'an adalah mukjizat terbesar Nabi Muhammad saw. yang menjadi petunjuk seluruh umat manusia."
+      },
+      {
+        id: "din_3",
+        subject: "Diniyah",
+        difficulty: "mudah",
+        topic: "Nama-nama nabi dan mukjizatnya",
+        question: "Nabi yang tetap selamat dan merasakan dingin ketika dibakar api oleh Raja Namrud adalah...",
+        options: ["Nabi Ibrahim a.s.", "Nabi Ismail a.s.", "Nabi Yusuf a.s.", "Nabi Yunus a.s."],
+        answer: "Nabi Ibrahim a.s.",
+        explanation: "Allah memerintahkan api menjadi dingin dan menyelamatkan Nabi Ibrahim a.s."
+      },
+      {
+        id: "din_4",
+        subject: "Diniyah",
+        difficulty: "mudah",
+        topic: "Kisah keteladanan para nabi",
+        question: "Nabi Muhammad saw. sejak kecil terkenal sangat jujur sehingga penduduk Mekah memberinya gelar...",
+        options: ["Al-Amin", "Al-Faruq", "As-Siddiq", "Dzunnurain"],
+        answer: "Al-Amin",
+        explanation: "Al-Amin artinya orang yang dapat dipercaya, gelar mulia untuk Nabi Muhammad saw."
+      },
+      {
+        id: "din_5",
+        subject: "Diniyah",
+        difficulty: "mudah",
+        topic: "Arti nama surat dalam Al-Qur'an",
+        question: "Surat Al-Fatihah merupakan surat pertama dalam Al-Qur'an. Arti kata 'Al-Fatihah' adalah...",
+        options: ["Pembukaan", "Waktu Subuh", "Manusia", "Pertolongan"],
+        answer: "Pembukaan",
+        explanation: "Al-Fatihah artinya Pembukaan, terdiri dari 7 ayat dan wajib dibaca dalam setiap rakaat salat."
+      },
+      {
+        id: "din_6",
+        subject: "Diniyah",
+        difficulty: "mudah",
+        topic: "Arti nama surat dalam Al-Qur'an",
+        question: "Surat Al-Falaq terdiri dari 5 ayat. Arti dari nama surat 'Al-Falaq' adalah...",
+        options: ["Waktu Subuh", "Pembukaan", "Nikmat yang Banyak", "Keesaan Allah"],
+        answer: "Waktu Subuh",
+        explanation: "Al-Falaq artinya Waktu Subuh, berisi doa memohon perlindungan kepada Allah dari segala kejahatan."
+      },
+      {
+        id: "din_7",
+        subject: "Diniyah",
+        difficulty: "mudah",
+        topic: "Nama-nama nabi dan mukjizatnya",
+        question: "Manusia pertama yang diciptakan Allah Swt. dan menjadi nabi pertama adalah...",
+        options: ["Nabi Adam a.s.", "Nabi Idris a.s.", "Nabi Nuh a.s.", "Nabi Ibrahim a.s."],
+        answer: "Nabi Adam a.s.",
+        explanation: "Nabi Adam a.s. adalah manusia pertama sekaligus nabi pertama yang diutus oleh Allah Swt."
+      },
+      {
+        id: "din_8",
+        subject: "Diniyah",
+        difficulty: "sedang",
+        topic: "Nama-nama nabi dan mukjizatnya",
+        question: "Nabi yang diberi mukjizat dapat mengerti bahasa hewan serta menundukkan angin dan jin adalah...",
+        options: ["Nabi Sulaiman a.s.", "Nabi Daud a.s.", "Nabi Adam a.s.", "Nabi Ayub a.s."],
+        answer: "Nabi Sulaiman a.s.",
+        explanation: "Nabi Sulaiman a.s. adalah seorang raja yang bijaksana dan memahami bahasa semut serta burung."
+      },
+      {
+        id: "din_9",
+        subject: "Diniyah",
+        difficulty: "sedang",
+        topic: "Nama-nama nabi dan mukjizatnya",
+        question: "Nabi yang diperintahkan Allah membuat bahtera (kapal besar) untuk menyelamatkan umat yang beriman dari banjir besar adalah...",
+        options: ["Nabi Nuh a.s.", "Nabi Hud a.s.", "Nabi Saleh a.s.", "Nabi Luth a.s."],
+        answer: "Nabi Nuh a.s.",
+        explanation: "Nabi Nuh a.s. membuat kapal besar atas perintah Allah Swt. sebelum datang banjir bandang."
+      },
+      {
+        id: "din_10",
+        subject: "Diniyah",
+        difficulty: "sedang",
+        topic: "Kisah keteladanan para nabi",
+        question: "Nabi yang sangat sabar dan tabah meskipun diuji Allah dengan penyakit kulit bertahun-tahun dan kehilangan harta adalah...",
+        options: ["Nabi Ayub a.s.", "Nabi Zakaria a.s.", "Nabi Harun a.s.", "Nabi Idris a.s."],
+        answer: "Nabi Ayub a.s.",
+        explanation: "Nabi Ayub a.s. menjadi teladan kesabaran luar biasa dalam menghadapi ujian sakit dan kemiskinan."
+      },
+      {
+        id: "din_11",
+        subject: "Diniyah",
+        difficulty: "sedang",
+        topic: "Kisah keteladanan para nabi",
+        question: "Ketika Nabi Ibrahim a.s. menyampaikan perintah Allah untuk berkurban, Nabi Ismail a.s. menunjukkan sikap...",
+        options: ["Ikhlas dan patuh kepada orang tua serta Allah", "Menolak perintah ayahnya", "Bersedih dan marah", "Melarikan diri"],
+        answer: "Ikhlas dan patuh kepada orang tua serta Allah",
+        explanation: "Nabi Ismail a.s. sangat berbakti dan ikhlas menjalankan perintah Allah Swt."
+      },
+      {
+        id: "din_12",
+        subject: "Diniyah",
+        difficulty: "sedang",
+        topic: "Arti nama surat dalam Al-Qur'an",
+        question: "Surat Al-Fatihah disebut juga Ummul Qur'an (induk Al-Qur'an) dan berjumlah ... ayat.",
+        options: ["7 ayat", "5 ayat", "6 ayat", "4 ayat"],
+        answer: "7 ayat",
+        explanation: "Surat Al-Fatihah terdiri atas 7 ayat yang penuh doa dan pujian kepada Allah Swt."
+      },
+      {
+        id: "din_13",
+        subject: "Diniyah",
+        difficulty: "sedang",
+        topic: "Nama-nama nabi dan mukjizatnya",
+        question: "Nabi yang diberi mukjizat suara sangat merdu sehingga gunung dan burung ikut bertasbih bersamanya adalah...",
+        options: ["Nabi Daud a.s.", "Nabi Yunus a.s.", "Nabi Yahya a.s.", "Nabi Ilyas a.s."],
+        answer: "Nabi Daud a.s.",
+        explanation: "Nabi Daud a.s. memiliki suara merdu ketika membaca kitab Zabur dan juga dapat melunakkan besi dengan tangannya."
+      },
+      {
+        id: "din_14",
+        subject: "Diniyah",
+        difficulty: "sulit",
+        topic: "Nama-nama nabi dan mukjizatnya",
+        question: "Nabi yang diberi mukjizat dapat menyembuhkan orang buta sejak lahir dan menghidupkan orang mati atas izin Allah adalah...",
+        options: ["Nabi Isa a.s.", "Nabi Musa a.s.", "Nabi Harun a.s.", "Nabi Syu'aib a.s."],
+        answer: "Nabi Isa a.s.",
+        explanation: "Nabi Isa a.s. diberi banyak mukjizat oleh Allah Swt., termasuk berbicara saat masih bayi dan menyembuhkan orang sakit."
+      },
+      {
+        id: "din_15",
+        subject: "Diniyah",
+        difficulty: "sulit",
+        topic: "Nama-nama nabi dan mukjizatnya",
+        question: "Mukjizat Nabi Saleh a.s. yang diberikan Allah kepada kaum Tsamud adalah...",
+        options: ["Unta betina yang keluar dari batu besar", "Tongkat berubah menjadi ular", "Air zamzam dari hentakan kaki", "Kapal raksasa di atas bukit"],
+        answer: "Unta betina yang keluar dari batu besar",
+        explanation: "Allah mengeluarkan seekor unta betina yang gemuk dari celah batu besar sebagai mukjizat Nabi Saleh a.s."
+      },
+      {
+        id: "din_16",
+        subject: "Diniyah",
+        difficulty: "sulit",
+        topic: "Kisah keteladanan para nabi",
+        question: "Saat ditelan ikan paus besar di dalam lautan yang gelap, Nabi Yunus a.s. selalu berdoa dan memohon ampun kepada Allah. Sikap Nabi Yunus mengajarkan kita untuk...",
+        options: ["Selalu bertobat dan berzikir saat kesulitan", "Mudah putus asa", "Marah saat mendapat musibah", "Sombong kepada teman"],
+        answer: "Selalu bertobat dan berzikir saat kesulitan",
+        explanation: "Nabi Yunus a.s. berdoa 'Laa ilaaha illa anta subhaanaka innii kuntu minazh-zhaalimiin' hingga Allah menyelamatkannya."
+      },
+      {
+        id: "din_17",
+        subject: "Diniyah",
+        difficulty: "sulit",
+        topic: "Kisah keteladanan para nabi",
+        question: "Nabi Yusuf a.s. pernah dibuang ke sumur oleh saudara-saudaranya. Namun saat menjadi pejabat tinggi di Mesir, ia memaafkan mereka. Keteladanan Nabi Yusuf adalah...",
+        options: ["Pemaaf dan tidak pendendam", "Suka membalas kejahatan", "Sombong dengan jabatannya", "Melupakan keluarganya"],
+        answer: "Pemaaf dan tidak pendendam",
+        explanation: "Nabi Yusuf a.s. berhati mulia dan memaafkan kesalahan saudara-saudaranya."
+      },
+      {
+        id: "din_18",
+        subject: "Diniyah",
+        difficulty: "sulit",
+        topic: "Arti nama surat dalam Al-Qur'an",
+        question: "Dalam Al-Qur'an, surat Al-Falaq menempati urutan surat yang ke...",
+        options: ["113", "114", "112", "110"],
+        answer: "113",
+        explanation: "Surat Al-Falaq adalah surat ke-113 dalam Al-Qur'an, tepat sebelum surat An-Nas (ke-114)."
+      },
+      {
+        id: "din_19",
+        subject: "Diniyah",
+        difficulty: "sulit",
+        topic: "Arti nama surat dalam Al-Qur'an",
+        question: "Ayat pertama surat Al-Falaq berbunyi 'Qul a'uudzu birabbil falaq' yang artinya...",
+        options: [
+          "Katakanlah: Aku berlindung kepada Tuhan yang menguasai subuh",
+          "Segala puji bagi Allah, Tuhan semesta alam",
+          "Katakanlah: Dialah Allah, Yang Maha Esa",
+          "Dengan menyebut nama Allah Yang Maha Pengasih"
+        ],
+        answer: "Katakanlah: Aku berlindung kepada Tuhan yang menguasai subuh",
+        explanation: "Al-Falaq berarti waktu subuh, sehingga ayat pertamanya berarti memohon perlindungan kepada Tuhan penguasa waktu subuh."
+      },
+      {
+        id: "din_20",
+        subject: "Diniyah",
+        difficulty: "sulit",
+        topic: "Arti nama surat dalam Al-Qur'an",
+        question: "Surat Al-Fatihah juga dinamakan 'As-Sab'ul Matsani' yang artinya...",
+        options: ["Tujuh ayat yang dibaca berulang-ulang", "Lima ayat pembuka hari", "Cahaya di waktu subuh", "Kabar gembira dari langit"],
+        answer: "Tujuh ayat yang dibaca berulang-ulang",
+        explanation: "Al-Fatihah terdiri dari 7 ayat yang selalu dibaca berulang-ulang di setiap rakaat salat."
+      },
+
+      // ==================== 4. BAHASA INGGRIS (20 SOAL) ====================
+      {
+        id: "eng_1",
+        subject: "Bahasa Inggris",
+        difficulty: "mudah",
+        topic: "Kosakata tempat dan benda",
+        question: "Tempat anak-anak belajar bersama guru di kelas disebut 'school'. Arti kata 'school' adalah...",
+        options: ["Sekolah", "Rumah sakit", "Perpustakaan", "Pasar"],
+        answer: "Sekolah",
+        explanation: "'School' artinya sekolah, sedangkan rumah sakit adalah 'hospital' dan perpustakaan adalah 'library'."
+      },
+      {
+        id: "eng_2",
+        subject: "Bahasa Inggris",
+        difficulty: "mudah",
+        topic: "Kosakata tempat dan benda",
+        question: "Benda yang digunakan untuk menghapus tulisan pensil adalah 'eraser'. Apa arti 'eraser'?",
+        options: ["Penghapus", "Penggaris", "Rautan", "Kotak pensil"],
+        answer: "Penghapus",
+        explanation: "'Eraser' artinya penghapus, penggaris = 'ruler', rautan = 'sharpener'."
+      },
+      {
+        id: "eng_3",
+        subject: "Bahasa Inggris",
+        difficulty: "mudah",
+        topic: "Nama-nama hari",
+        question: "Today is Monday. Tomorrow is ... (Hari ini Senin. Besok adalah hari...)",
+        options: ["Tuesday", "Sunday", "Friday", "Wednesday"],
+        answer: "Tuesday",
+        explanation: "Urutan hari: Monday (Senin), Tuesday (Selasa), Wednesday (Rabu)."
+      },
+      {
+        id: "eng_4",
+        subject: "Bahasa Inggris",
+        difficulty: "mudah",
+        topic: "Anggota keluarga",
+        question: "Bahasa Inggris dari 'Saudara laki-laki' adalah...",
+        options: ["Brother", "Sister", "Uncle", "Father"],
+        answer: "Brother",
+        explanation: "'Brother' = saudara laki-laki, 'Sister' = saudara perempuan."
+      },
+      {
+        id: "eng_5",
+        subject: "Bahasa Inggris",
+        difficulty: "mudah",
+        topic: "Nama-nama pekerjaan",
+        question: "Seorang yang menanam padi di sawah disebut petani. Bahasa Inggris dari petani adalah...",
+        options: ["Farmer", "Police", "Pilot", "Driver"],
+        answer: "Farmer",
+        explanation: "'Farmer' artinya petani yang bekerja di sawah atau kebun."
+      },
+      {
+        id: "eng_6",
+        subject: "Bahasa Inggris",
+        difficulty: "mudah",
+        topic: "Lawan kata (opposite words)",
+        question: "An elephant is BIG, but an ant is ... (Gajah itu BESAR, tetapi semut itu...)",
+        options: ["Small", "Tall", "Long", "Hot"],
+        answer: "Small",
+        explanation: "Lawan kata dari 'Big' (besar) adalah 'Small' (kecil)."
+      },
+      {
+        id: "eng_7",
+        subject: "Bahasa Inggris",
+        difficulty: "mudah",
+        topic: "Melengkapi kalimat sederhana",
+        question: "Lengkapilah kalimat berikut: 'I ... a student.' (Saya adalah seorang murid.)",
+        options: ["am", "is", "are", "do"],
+        answer: "am",
+        explanation: "Subjek 'I' selalu berpasangan dengan to be 'am' → 'I am a student'."
+      },
+      {
+        id: "eng_8",
+        subject: "Bahasa Inggris",
+        difficulty: "sedang",
+        topic: "Nama-nama hari",
+        question: "Hari libur akhir pekan setelah hari Sabtu (Saturday) dalam bahasa Inggris adalah...",
+        options: ["Sunday", "Monday", "Thursday", "Friday"],
+        answer: "Sunday",
+        explanation: "'Sunday' artinya hari Minggu, yaitu hari setelah Saturday (Sabtu)."
+      },
+      {
+        id: "eng_9",
+        subject: "Bahasa Inggris",
+        difficulty: "sedang",
+        topic: "Anggota keluarga",
+        question: "My mother's mother is my ... (Ibunya ibuku adalah ... ku)",
+        options: ["Grandmother", "Grandfather", "Aunt", "Sister"],
+        answer: "Grandmother",
+        explanation: "'Grandmother' artinya nenek, sedangkan 'Grandfather' artinya kakek."
+      },
+      {
+        id: "eng_10",
+        subject: "Bahasa Inggris",
+        difficulty: "sedang",
+        topic: "Nama-nama pekerjaan",
+        question: "Mr. Budi works in a hospital and helps sick people. He is a ... (Pak Budi bekerja di rumah sakit menolong orang sakit. Ia adalah...)",
+        options: ["Doctor", "Teacher", "Farmer", "Chef"],
+        answer: "Doctor",
+        explanation: "'Doctor' artinya dokter, 'Teacher' = guru, 'Farmer' = petani, 'Chef' = koki."
+      },
+      {
+        id: "eng_11",
+        subject: "Bahasa Inggris",
+        difficulty: "sedang",
+        topic: "Lawan kata (opposite words)",
+        question: "Lawan kata (opposite) dari 'Happy' (senang) adalah...",
+        options: ["Sad", "Fast", "Clean", "Good"],
+        answer: "Sad",
+        explanation: "'Happy' artinya senang/bahagia, lawan katanya adalah 'Sad' (sedih)."
+      },
+      {
+        id: "eng_12",
+        subject: "Bahasa Inggris",
+        difficulty: "sedang",
+        topic: "Kosakata tempat dan benda",
+        question: "Where do you borrow and read many books at school? (Di mana kamu meminjam dan membaca banyak buku di sekolah?)",
+        options: ["Library", "Canteen", "Bathroom", "Garden"],
+        answer: "Library",
+        explanation: "'Library' artinya perpustakaan, tempat membaca dan meminjam buku."
+      },
+      {
+        id: "eng_13",
+        subject: "Bahasa Inggris",
+        difficulty: "sedang",
+        topic: "Menyusun kata menjadi kalimat",
+        question: "Susunlah kata berikut menjadi kalimat yang benar: 'like - I - apples - red'",
+        options: [
+          "I like red apples",
+          "Red I like apples",
+          "Apples like I red",
+          "Like red apples I"
+        ],
+        answer: "I like red apples",
+        explanation: "Susunan yang benar adalah Subjek (I) + Predikat (like) + Objek (red apples) = 'I like red apples'."
+      },
+      {
+        id: "eng_14",
+        subject: "Bahasa Inggris",
+        difficulty: "sulit",
+        topic: "Nama-nama hari",
+        question: "If today is Wednesday, what day was YESTERDAY? (Jika hari ini Rabu, hari apakah KEMARIN?)",
+        options: ["Tuesday", "Thursday", "Friday", "Monday"],
+        answer: "Tuesday",
+        explanation: "'Yesterday' artinya kemarin. Sebelum hari Rabu (Wednesday) adalah hari Selasa (Tuesday)."
+      },
+      {
+        id: "eng_15",
+        subject: "Bahasa Inggris",
+        difficulty: "sulit",
+        topic: "Anggota keluarga",
+        question: "My father has a brother. He is my ... (Ayahku punya saudara laki-laki. Dia adalah ... ku)",
+        options: ["Uncle", "Aunt", "Cousin", "Nephew"],
+        answer: "Uncle",
+        explanation: "Saudara laki-laki dari ayah atau ibu disebut paman, dalam bahasa Inggris adalah 'Uncle'."
+      },
+      {
+        id: "eng_16",
+        subject: "Bahasa Inggris",
+        difficulty: "sulit",
+        topic: "Nama-nama pekerjaan",
+        question: "A person who flies an airplane in the sky is a ... (Orang yang menerbangkan pesawat di langit adalah...)",
+        options: ["Pilot", "Sailor", "Postman", "Firefighter"],
+        answer: "Pilot",
+        explanation: "'Pilot' adalah penerbang pesawat, 'Sailor' = pelaut, 'Postman' = tukang pos."
+      },
+      {
+        id: "eng_17",
+        subject: "Bahasa Inggris",
+        difficulty: "sulit",
+        topic: "Lawan kata (opposite words)",
+        question: "Ice cream is COLD, but hot tea is HOT. What is the opposite of 'Fast' (cepat)?",
+        options: ["Slow", "Short", "Young", "Heavy"],
+        answer: "Slow",
+        explanation: "'Fast' artinya cepat, dan lawan katanya adalah 'Slow' (lambat)."
+      },
+      {
+        id: "eng_18",
+        subject: "Bahasa Inggris",
+        difficulty: "sulit",
+        topic: "Melengkapi kalimat sederhana",
+        question: "Lengkapilah kalimat berikut: 'Rani and Sinta ... playing in the park.'",
+        options: ["are", "is", "am", "was"],
+        answer: "are",
+        explanation: "Karena subjeknya dua orang (Rani and Sinta = mereka / they), to be yang tepat adalah 'are'."
+      },
+      {
+        id: "eng_19",
+        subject: "Bahasa Inggris",
+        difficulty: "sulit",
+        topic: "Menyusun kata menjadi kalimat",
+        question: "Susunlah kata berikut menjadi kalimat yang benar: 'goes - to - She - school - every day'",
+        options: [
+          "She goes to school every day",
+          "She school goes to every day",
+          "Every day school goes she to",
+          "To school she every day goes"
+        ],
+        answer: "She goes to school every day",
+        explanation: "Kalimat yang benar adalah: Subjek (She) + Kata kerja (goes) + Keterangan tempat (to school) + Waktu (every day)."
+      },
+      {
+        id: "eng_20",
+        subject: "Bahasa Inggris",
+        difficulty: "sulit",
+        topic: "Menyusun kata menjadi kalimat",
+        question: "Susunlah kata berikut menjadi kalimat yang benar: 'is - My - a - father - teacher'",
+        options: [
+          "My father is a teacher",
+          "A teacher is father my",
+          "Father my a is teacher",
+          "Is my father teacher a"
+        ],
+        answer: "My father is a teacher",
+        explanation: "Susunan yang tepat adalah 'My father is a teacher' (Ayahku adalah seorang guru)."
+      },
+
+      // ==================== 5. PENDIDIKAN PANCASILA (20 SOAL) ====================
+      {
+        id: "pkn_1",
+        subject: "Pendidikan Pancasila",
+        difficulty: "mudah",
+        topic: "Lambang negara Indonesia",
+        question: "Lambang negara Republik Indonesia adalah...",
+        options: ["Garuda Pancasila", "Pohon Beringin", "Bintang Emas", "Padi dan Kapas"],
+        answer: "Garuda Pancasila",
+        explanation: "Garuda Pancasila adalah lambang negara Indonesia dengan perisai lima sila di dadanya."
+      },
+      {
+        id: "pkn_2",
+        subject: "Pendidikan Pancasila",
+        difficulty: "mudah",
+        topic: "Warna bendera Indonesia",
+        question: "Bendera negara Indonesia disebut Sang Saka Merah Putih. Warna merah pada bendera melambangkan...",
+        options: ["Keberanian", "Kesucian", "Kemakmuran", "Kesedihan"],
+        answer: "Keberanian",
+        explanation: "Warna merah melambangkan keberanian, sedangkan warna putih melambangkan kesucian."
+      },
+      {
+        id: "pkn_3",
+        subject: "Pendidikan Pancasila",
+        difficulty: "mudah",
+        topic: "Pancasila dan lambangnya",
+        question: "Sila pertama Pancasila berbunyi 'Ketuhanan Yang Maha Esa' yang dilambangkan dengan gambar...",
+        options: ["Bintang", "Rantai", "Pohon Beringin", "Kepala Banteng"],
+        answer: "Bintang",
+        explanation: "Sila ke-1 berlambang Bintang emas yang melambangkan cahaya kerohanian dari Tuhan."
+      },
+      {
+        id: "pkn_4",
+        subject: "Pendidikan Pancasila",
+        difficulty: "mudah",
+        topic: "Pancasila dan lambangnya",
+        question: "Lambang sila ketiga Pancasila 'Persatuan Indonesia' adalah...",
+        options: ["Pohon Beringin", "Rantai Emas", "Bintang", "Padi dan Kapas"],
+        answer: "Pohon Beringin",
+        explanation: "Pohon Beringin yang rindang melambangkan tempat berteduh dan bersatunya seluruh rakyat Indonesia."
+      },
+      {
+        id: "pkn_5",
+        subject: "Pendidikan Pancasila",
+        difficulty: "mudah",
+        topic: "Keberagaman suku bangsa Indonesia",
+        question: "Jika di kelas ada teman yang berasal dari suku bangsa berbeda dan memiliki logat bicara berbeda, sikap kita sebaiknya...",
+        options: [
+          "Saling menghormati dan tetap berteman rukun",
+          "Mengejek logat bicaranya",
+          "Hanya mau bermain dengan yang sesuku",
+          "Menjauhinya saat istirahat"
+        ],
+        answer: "Saling menghormati dan tetap berteman rukun",
+        explanation: "Menghargai perbedaan suku membuat kerukunan dan persatuan di sekolah tetap terjaga."
+      },
+      {
+        id: "pkn_6",
+        subject: "Pendidikan Pancasila",
+        difficulty: "mudah",
+        topic: "Asal daerah suku-suku di Indonesia",
+        question: "Suku Sunda dan Suku Betawi merupakan suku bangsa yang berasal dari pulau...",
+        options: ["Pulau Jawa", "Pulau Sumatra", "Pulau Kalimantan", "Pulau Papua"],
+        answer: "Pulau Jawa",
+        explanation: "Suku Sunda berasal dari Jawa Barat dan Suku Betawi berasal dari DKI Jakarta di Pulau Jawa."
+      },
+      {
+        id: "pkn_7",
+        subject: "Pendidikan Pancasila",
+        difficulty: "mudah",
+        topic: "Warna bendera Indonesia",
+        question: "Warna putih pada bendera negara Indonesia memiliki arti...",
+        options: ["Kesucian", "Keberanian", "Kekayaan alam", "Kemarahan"],
+        answer: "Kesucian",
+        explanation: "Merah berarti berani, dan putih berarti suci."
+      },
+      {
+        id: "pkn_8",
+        subject: "Pendidikan Pancasila",
+        difficulty: "sedang",
+        topic: "Semboyan negara Indonesia",
+        question: "Pada pita yang dicengkeram burung Garuda terdapat tulisan 'Bhinneka Tunggal Ika' yang artinya...",
+        options: [
+          "Berbeda-beda tetapi tetap satu jua",
+          "Bersatu kita teguh bercerai kita runtuh",
+          "Maju terus pantang mundur",
+          "Keadilan bagi seluruh rakyat"
+        ],
+        answer: "Berbeda-beda tetapi tetap satu jua",
+        explanation: "Bhinneka Tunggal Ika adalah semboyan bangsa Indonesia yang artinya meskipun berbeda-beda suku dan budaya tetap satu jua."
+      },
+      {
+        id: "pkn_9",
+        subject: "Pendidikan Pancasila",
+        difficulty: "sedang",
+        topic: "Pancasila dan lambangnya",
+        question: "Bermusyawarah untuk memilih ketua kelas merupakan pengamalan sila keempat Pancasila yang dilambangkan dengan...",
+        options: ["Kepala Banteng", "Rantai", "Bintang", "Pohon Beringin"],
+        answer: "Kepala Banteng",
+        explanation: "Sila ke-4 berlambang Kepala Banteng karena banteng adalah hewan sosial yang suka berkumpul seperti halnya musyawarah."
+      },
+      {
+        id: "pkn_10",
+        subject: "Pendidikan Pancasila",
+        difficulty: "sedang",
+        topic: "Pancasila dan lambangnya",
+        question: "Padi dan Kapas merupakan lambang dari sila kelima Pancasila yang berbunyi...",
+        options: [
+          "Keadilan sosial bagi seluruh rakyat Indonesia",
+          "Kemanusiaan yang adil dan beradab",
+          "Persatuan Indonesia",
+          "Ketuhanan Yang Maha Esa"
+        ],
+        answer: "Keadilan sosial bagi seluruh rakyat Indonesia",
+        explanation: "Padi (pangan) dan Kapas (sandang) melambangkan kemakmuran dan keadilan sosial bagi seluruh rakyat."
+      },
+      {
+        id: "pkn_11",
+        subject: "Pendidikan Pancasila",
+        difficulty: "sedang",
+        topic: "Asal daerah suku-suku di Indonesia",
+        question: "Suku Minangkabau dan Suku Batak berasal dari pulau...",
+        options: ["Pulau Sumatra", "Pulau Sulawesi", "Pulau Bali", "Pulau Jawa"],
+        answer: "Pulau Sumatra",
+        explanation: "Suku Batak berasal dari Sumatra Utara dan Suku Minangkabau berasal dari Sumatra Barat."
+      },
+      {
+        id: "pkn_12",
+        subject: "Pendidikan Pancasila",
+        difficulty: "sedang",
+        topic: "Asal daerah suku-suku di Indonesia",
+        question: "Suku Dayak yang terkenal dengan rumah panjang (Rumah Betang) berasal dari pulau...",
+        options: ["Pulau Kalimantan", "Pulau Jawa", "Pulau Maluku", "Pulau Nusa Tenggara"],
+        answer: "Pulau Kalimantan",
+        explanation: "Suku Dayak adalah suku asli yang mendiami wilayah Pulau Kalimantan."
+      },
+      {
+        id: "pkn_13",
+        subject: "Pendidikan Pancasila",
+        difficulty: "sedang",
+        topic: "Asal daerah suku-suku di Indonesia",
+        question: "Suku Bugis dan Suku Toraja berasal dari pulau...",
+        options: ["Pulau Sulawesi", "Pulau Sumatra", "Pulau Papua", "Pulau Bali"],
+        answer: "Pulau Sulawesi",
+        explanation: "Suku Bugis dan Suku Toraja berasal dari Sulawesi Selatan di Pulau Sulawesi."
+      },
+      {
+        id: "pkn_14",
+        subject: "Pendidikan Pancasila",
+        difficulty: "sulit",
+        topic: "Lambang negara Indonesia",
+        question: "Jumlah bulu pada masing-masing sayap burung Garuda Pancasila adalah 17 helai yang melambangkan...",
+        options: [
+          "Tanggal kemerdekaan Indonesia (17)",
+          "Bulan kemerdekaan Indonesia (8)",
+          "Tahun kemerdekaan Indonesia (45)",
+          "Jumlah sila dalam Pancasila (5)"
+        ],
+        answer: "Tanggal kemerdekaan Indonesia (17)",
+        explanation: "Bulu sayap berjumlah 17 (tanggal), ekor 8 (bulan Agustus), pangkal ekor 19, dan leher 45 (tahun 1945)."
+      },
+      {
+        id: "pkn_15",
+        subject: "Pendidikan Pancasila",
+        difficulty: "sulit",
+        topic: "Pancasila dan lambangnya",
+        question: "Sila kedua Pancasila dilambangkan dengan Rantai Emas yang tersusun dari mata rantai berbentuk persegi dan lingkaran. Mata rantai persegi melambangkan...",
+        options: ["Laki-laki", "Perempuan", "Anak-anak", "Orang tua"],
+        answer: "Laki-laki",
+        explanation: "Mata rantai persegi melambangkan laki-laki dan mata rantai lingkaran melambangkan perempuan yang saling berkaitan erat."
+      },
+      {
+        id: "pkn_16",
+        subject: "Pendidikan Pancasila",
+        difficulty: "sulit",
+        topic: "Semboyan negara Indonesia",
+        question: "Semboyan 'Bhinneka Tunggal Ika' diambil dari kitab Sutasoma karangan...",
+        options: ["Mpu Tantular", "Mpu Prapanca", "Mpu Gandring", "Mpu Sedah"],
+        answer: "Mpu Tantular",
+        explanation: "Semboyan Bhinneka Tunggal Ika ditulis oleh Mpu Tantular pada masa Kerajaan Majapahit."
+      },
+      {
+        id: "pkn_17",
+        subject: "Pendidikan Pancasila",
+        difficulty: "sulit",
+        topic: "Keberagaman suku bangsa Indonesia",
+        question: "Indonesia memiliki ratusan suku bangsa dari Sabang sampai Merauke. Salah satu manfaat keberagaman suku bangsa bagi Indonesia adalah...",
+        options: [
+          "Memperkaya kebudayaan nasional Indonesia",
+          "Membuat masyarakat mudah bertengkar",
+          "Menghilangkan bahasa daerah",
+          "Membuat aturan sekolah berbeda-beda"
+        ],
+        answer: "Memperkaya kebudayaan nasional Indonesia",
+        explanation: "Keberagaman suku, tarian, pakaian adat, dan bahasa daerah menjadikan budaya Indonesia sangat kaya."
+      },
+      {
+        id: "pkn_18",
+        subject: "Pendidikan Pancasila",
+        difficulty: "sulit",
+        topic: "Asal daerah suku-suku di Indonesia",
+        question: "Suku Asmat dan Suku Dani yang terkenal dengan seni ukir kayu dan rumah Honai berasal dari...",
+        options: ["Papua", "Kalimantan", "Sumatra", "Nusa Tenggara Timur"],
+        answer: "Papua",
+        explanation: "Suku Asmat dan Suku Dani adalah suku bangsa yang berasal dari tanah Papua."
+      },
+      {
+        id: "pkn_19",
+        subject: "Pendidikan Pancasila",
+        difficulty: "sulit",
+        topic: "Asal daerah suku-suku di Indonesia",
+        question: "Suku Sasak yang terkenal dengan tradisi tenun ikat berasal dari pulau...",
+        options: ["Lombok (Nusa Tenggara Barat)", "Bali", "Sulawesi", "Maluku"],
+        answer: "Lombok (Nusa Tenggara Barat)",
+        explanation: "Suku Sasak merupakan suku asli yang mendiami Pulau Lombok, Nusa Tenggara Barat."
+      },
+      {
+        id: "pkn_20",
+        subject: "Pendidikan Pancasila",
+        difficulty: "sulit",
+        topic: "Pancasila dan lambangnya",
+        question: "Menolong teman yang terjatuh dari sepeda tanpa membeda-bedakan asal daerahnya merupakan pengamalan Pancasila sila ke...",
+        options: ["Kedua (Kemanusiaan yang adil dan beradab)", "Pertama", "Keempat", "Kelima"],
+        answer: "Kedua (Kemanusiaan yang adil dan beradab)",
+        explanation: "Saling menyayangi, peduli, dan membantu sesama manusia sesuai dengan sila ke-2 Pancasila."
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * KONFIGURASI TAMPILAN MATA PELAJARAN
+     * ============================================================================
+     */
+    const SUBJECT_STYLES = {
+      "IPAS": {
+        icon: "🌿",
+        badgeBg: "bg-emerald-100",
+        badgeText: "text-emerald-800",
+        barColor: "bg-emerald-500"
+      },
+      "Matematika": {
+        icon: "🔢",
+        badgeBg: "bg-blue-100",
+        badgeText: "text-blue-800",
+        barColor: "bg-blue-500"
+      },
+      "Diniyah": {
+        icon: "🕌",
+        badgeBg: "bg-amber-100",
+        badgeText: "text-amber-800",
+        barColor: "bg-amber-500"
+      },
+      "Bahasa Inggris": {
+        icon: "🔤",
+        badgeBg: "bg-purple-100",
+        badgeText: "text-purple-800",
+        barColor: "bg-purple-500"
+      },
+      "Pendidikan Pancasila": {
+        icon: "🇮🇩",
+        badgeBg: "bg-rose-100",
+        badgeText: "text-rose-800",
+        barColor: "bg-rose-500"
+      }
+    };
+
+    const SUBJECTS_LIST = [
+      "IPAS",
+      "Matematika",
+      "Diniyah",
+      "Bahasa Inggris",
+      "Pendidikan Pancasila"
+    ];
+
+    /**
+     * ============================================================================
+     * STATE APLIKASI & PELACAK SOAL TERPAKAI PER LEVEL (ANTI-DUPLIKAT ANTAR SESI)
+     * ============================================================================
+     */
+    let selectedLevelKey = 'mudah'; // 'mudah' (10), 'sedang' (15), 'sulit' (20)
+    const usedQuestionIdsByLevel = {
+      mudah: new Set(),
+      sedang: new Set(),
+      sulit: new Set()
+    };
+    let currentSessionQuestions = []; // Soal untuk sesi saat ini (10 / 15 / 20)
+    let currentQuestionIndex = 0;
+    let scoreCount = 0; // Jumlah jawaban benar
+    let subjectScores = {}; // Skor per mapel
+    let isAnswered = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    /**
+     * ============================================================================
+     * PEMILIHAN TINGKATAN LEVEL DI HALAMAN AWAL
+     * ============================================================================
+     */
+    function selectLevel(levelKey) {
+      if (!LEVEL_CONFIG[levelKey]) return;
+      selectedLevelKey = levelKey;
+
+      initAudio();
+      playTone(493.88, 'sine', 0.08, 0.12);
+
+      // Update tampilan kartu level
+      Object.keys(LEVEL_CONFIG).forEach(key => {
+        const cfg = LEVEL_CONFIG[key];
+        const card = document.getElementById(`levelCard_${key}`);
+        const check = document.getElementById(`levelCheck_${key}`);
+        const isSelected = key === levelKey;
+
+        if (isSelected) {
+          card.className = `level-card w-full flex items-center justify-between p-3.5 rounded-2xl border-2 ${cfg.cardBorder} shadow-sm transition-all cursor-pointer`;
+          check.className = `w-6 h-6 rounded-full border-2 ${cfg.checkBg} flex items-center justify-center text-xs font-bold`;
+        } else {
+          card.className = `level-card w-full flex items-center justify-between p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 transition-all cursor-pointer`;
+          check.className = `w-6 h-6 rounded-full border-2 border-slate-300 text-transparent flex items-center justify-center text-xs font-bold`;
+        }
+      });
+
+      const activeCfg = LEVEL_CONFIG[levelKey];
+      document.getElementById('startBtnText').textContent = `Mulai ${activeCfg.label} (${activeCfg.totalQuestions} Soal)`;
+      updatePoolBadge();
+    }
+
+    function returnToHome() {
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+
+      const headerBadge = document.getElementById('activeLevelHeaderBadge');
+      headerBadge.classList.add('hidden');
+      headerBadge.classList.remove('inline-flex');
+      updatePoolBadge();
+    }
+
+    /**
+     * ============================================================================
+     * WEB AUDIO API - EFEK SUARA RAMAH ANAK (TANPA FILE EKSTERNAL)
+     * ============================================================================
+     */
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('iconSoundOn').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('iconSoundOff').classList.toggle('hidden', soundEnabled);
+      if (soundEnabled) {
+        initAudio();
+        playTone(523.25, 'sine', 0.12, 0.15); // Bunyi klik ceria
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.2, volume = 0.18, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.03);
+      } catch (e) {
+        // Abaikan jika browser memblokir audio otomatis
+      }
+    }
+
+    function playCorrectSound() {
+      // Nada arpeggio naik ceria (C5 - E5 - G5)
+      playTone(523.25, 'triangle', 0.16, 0.2, 0);
+      playTone(659.25, 'triangle', 0.16, 0.2, 0.1);
+      playTone(783.99, 'triangle', 0.28, 0.22, 0.2);
+    }
+
+    function playWrongSound() {
+      // Nada lembut turun (E4 - C4) agar tidak mengagetkan anak
+      playTone(329.63, 'sine', 0.2, 0.18, 0);
+      playTone(261.63, 'sine', 0.3, 0.18, 0.15);
+    }
+
+    function playFinishSound() {
+      // Fanfare kemenangan singkat
+      playTone(523.25, 'triangle', 0.14, 0.2, 0);
+      playTone(659.25, 'triangle', 0.14, 0.2, 0.12);
+      playTone(783.99, 'triangle', 0.14, 0.2, 0.24);
+      playTone(1046.50, 'triangle', 0.45, 0.25, 0.36);
+    }
+
+    /**
+     * ============================================================================
+     * FUNGSI UTILITAS PENGACAKAN & PEMILIHAN SOAL
+     * ============================================================================
+     */
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function updatePoolBadge() {
+      const cfg = LEVEL_CONFIG[selectedLevelKey];
+      const usedSet = usedQuestionIdsByLevel[selectedLevelKey];
+      const remaining = QUESTION_BANK.length - usedSet.size;
+      const badge = document.getElementById('poolBadge');
+      if (badge) {
+        badge.textContent = `Soal Baru (${cfg.label}): ${remaining}/${QUESTION_BANK.length}`;
+      }
+    }
+
+    /**
+     * Memilih soal untuk 1 sesi permainan sesuai tingkatan level:
+     * - Level Mudah  (10 soal): 2 soal / mapel (prioritas tingkat kesulitan 'mudah')
+     * - Level Sedang (15 soal): 3 soal / mapel (kombinasi 'sedang' & 'mudah')
+     * - Level Sulit  (20 soal): 4 soal / mapel (kombinasi 'sulit' & 'sedang')
+     * - Menghindari soal yang sudah pernah keluar pada level yang sama hingga habis.
+     */
+    function buildSessionQuestions() {
+      const cfg = LEVEL_CONFIG[selectedLevelKey];
+      const perSubjectCount = cfg.perSubject;
+      const usedSet = usedQuestionIdsByLevel[selectedLevelKey];
+      const lastSessionIds = new Set(currentSessionQuestions.map(q => q.id));
+      let selectedQuestions = [];
+
+      // Urutan prioritas kesulitan untuk tiap level
+      const difficultyPriority = {
+        mudah: ['mudah', 'sedang', 'sulit'],
+        sedang: ['sedang', 'mudah', 'sulit'],
+        sulit: ['sulit', 'sedang', 'mudah']
+      }[selectedLevelKey];
+
+      SUBJECTS_LIST.forEach(subject => {
+        const allSubjectQuestions = QUESTION_BANK.filter(q => q.subject === subject);
+        let availableUnused = allSubjectQuestions.filter(q => !usedSet.has(q.id));
+
+        // Jika sisa soal baru pada mapel ini kurang dari kebutuhan level,
+        // reset riwayat mapel ini namun hindari soal yang baru saja muncul di sesi terakhir
+        if (availableUnused.length < perSubjectCount) {
+          allSubjectQuestions.forEach(q => usedSet.delete(q.id));
+          availableUnused = allSubjectQuestions.filter(q => !lastSessionIds.has(q.id));
+        }
+
+        // Ambil soal sesuai prioritas tingkat kesulitan level yang dipilih
+        let pickedForSubject = [];
+        for (const diff of difficultyPriority) {
+          if (pickedForSubject.length >= perSubjectCount) break;
+          const matchingDiff = shuffleArray(
+            availableUnused.filter(
+              q => q.difficulty === diff && !pickedForSubject.some(p => p.id === q.id)
+            )
+          );
+          const needed = perSubjectCount - pickedForSubject.length;
+          pickedForSubject.push(...matchingDiff.slice(0, needed));
+        }
+
+        // Fallback jika masih kurang dari perSubjectCount
+        if (pickedForSubject.length < perSubjectCount) {
+          const remainingPool = shuffleArray(
+            availableUnused.filter(q => !pickedForSubject.some(p => p.id === q.id))
+          );
+          pickedForSubject.push(...remainingPool.slice(0, perSubjectCount - pickedForSubject.length));
+        }
+
+        pickedForSubject.forEach(q => {
+          usedSet.add(q.id);
+          selectedQuestions.push({
+            ...q,
+            shuffledOptions: shuffleArray(q.options)
+          });
+        });
+      });
+
+      // Acak urutan soal dalam sesi agar variasi mata pelajaran terasa seru
+      return shuffleArray(selectedQuestions);
+    }
+
+    /**
+     * ============================================================================
+     * ALUR PERMAINAN (START, RENDER SOAL, JAWAB, SELESAI)
+     * ============================================================================
+     */
+    function startNewGame() {
+      initAudio();
+      playTone(440, 'sine', 0.1, 0.15);
+
+      const cfg = LEVEL_CONFIG[selectedLevelKey];
+      currentSessionQuestions = buildSessionQuestions();
+      currentQuestionIndex = 0;
+      scoreCount = 0;
+      isAnswered = false;
+
+      // Reset skor per mapel
+      SUBJECTS_LIST.forEach(subj => {
+        subjectScores[subj] = 0;
+      });
+
+      // Tampilkan badge level aktif di header
+      const headerBadge = document.getElementById('activeLevelHeaderBadge');
+      headerBadge.textContent = `${cfg.icon} ${cfg.label}`;
+      headerBadge.className = `inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold border ${cfg.badgeClass}`;
+
+      updatePoolBadge();
+
+      // Switch layar ke Quiz Screen
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('quizScreen').classList.remove('hidden');
+
+      renderCurrentQuestion();
+    }
+
+    function getCurrentScaledScore() {
+      const total = currentSessionQuestions.length || 10;
+      return Math.round((scoreCount / total) * 100);
+    }
+
+    function renderCurrentQuestion() {
+      isAnswered = false;
+      const q = currentSessionQuestions[currentQuestionIndex];
+      const total = currentSessionQuestions.length;
+      const style = SUBJECT_STYLES[q.subject];
+
+      // Update Header Soal
+      document.getElementById('questionCounter').textContent = `${currentQuestionIndex + 1} / ${total}`;
+      document.getElementById('liveScore').textContent = getCurrentScaledScore();
+
+      const subjectBadge = document.getElementById('subjectBadge');
+      subjectBadge.className = `px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-xs ${style.badgeBg} ${style.badgeText}`;
+      document.getElementById('subjectIcon').textContent = style.icon;
+      document.getElementById('subjectName').textContent = q.subject;
+
+      // Update Progress Bar
+      const progressPercent = ((currentQuestionIndex + 1) / total) * 100;
+      document.getElementById('progressBar').style.width = `${progressPercent}%`;
+
+      // Update Teks Soal dengan animasi ulang
+      const questionCard = document.getElementById('questionCard');
+      questionCard.classList.remove('animate-pop');
+      void questionCard.offsetWidth; // trigger reflow
+      questionCard.classList.add('animate-pop');
+
+      document.getElementById('topicTag').textContent = `Materi: ${q.topic}`;
+      document.getElementById('questionText').textContent = q.question;
+
+      // Sembunyikan kotak umpan balik
+      const feedbackBox = document.getElementById('feedbackBox');
+      feedbackBox.classList.add('hidden');
+
+      // Render Opsi Jawaban A, B, C, D
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+
+      const letters = ['A', 'B', 'C', 'D'];
+      q.shuffledOptions.forEach((optionText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.option = optionText;
+        btn.className = 'option-btn w-full text-left bg-white border-2 border-slate-200 rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 cursor-pointer select-none';
+        btn.onclick = () => handleAnswerSelection(btn, optionText);
+
+        btn.innerHTML = `
+          <span class="option-badge w-9 h-9 rounded-xl bg-sky-100 text-sky-800 font-display font-bold text-base flex items-center justify-center shrink-0 transition-colors">
+            ${letters[idx]}
+          </span>
+          <span class="font-bold text-slate-700 text-base sm:text-lg leading-snug flex-1">
+            ${optionText}
+          </span>
+          <span class="status-icon text-xl hidden"></span>
+        `;
+
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleAnswerSelection(selectedBtn, chosenOption) {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const q = currentSessionQuestions[currentQuestionIndex];
+      const isCorrect = chosenOption === q.answer;
+      const allButtons = document.querySelectorAll('#optionsContainer button');
+
+      allButtons.forEach(btn => {
+        btn.disabled = true;
+        const optVal = btn.dataset.option;
+        const statusIcon = btn.querySelector('.status-icon');
+
+        if (optVal === q.answer) {
+          // Selalu tampilkan warna hijau pada jawaban yang benar
+          btn.classList.add('option-correct');
+          statusIcon.textContent = '✅';
+          statusIcon.classList.remove('hidden');
+        } else if (btn === selectedBtn && !isCorrect) {
+          // Tampilkan warna merah pada jawaban yang dipilih jika salah
+          btn.classList.add('option-wrong', 'animate-shake');
+          statusIcon.textContent = '❌';
+          statusIcon.classList.remove('hidden');
+        } else {
+          btn.classList.add('option-dimmed');
+        }
+      });
+
+      // Update Skor & Suara
+      const feedbackBox = document.getElementById('feedbackBox');
+      const feedbackIcon = document.getElementById('feedbackIcon');
+      const feedbackTitle = document.getElementById('feedbackTitle');
+      const feedbackExplanation = document.getElementById('feedbackExplanation');
+      const nextBtn = document.getElementById('nextBtn');
+      const nextBtnText = document.getElementById('nextBtnText');
+
+      if (isCorrect) {
+        scoreCount++;
+        subjectScores[q.subject]++;
+        document.getElementById('liveScore').textContent = getCurrentScaledScore();
+        playCorrectSound();
+
+        feedbackBox.className = 'rounded-3xl p-4 sm:p-5 border-2 shadow-lg animate-pop mt-1 bg-emerald-50 border-emerald-300 text-emerald-950';
+        feedbackIcon.textContent = '🎉';
+        feedbackTitle.textContent = 'Hebat! Jawabanmu Benar!';
+        feedbackTitle.className = 'font-display text-lg font-bold leading-tight text-emerald-800';
+        nextBtn.className = 'btn-3d w-full py-3.5 px-5 rounded-2xl font-display text-lg font-bold text-white flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700';
+      } else {
+        playWrongSound();
+
+        feedbackBox.className = 'rounded-3xl p-4 sm:p-5 border-2 shadow-lg animate-pop mt-1 bg-rose-50 border-rose-300 text-rose-950';
+        feedbackIcon.textContent = '💡';
+        feedbackTitle.textContent = `Kurang Tepat! Jawaban benar: ${q.answer}`;
+        feedbackTitle.className = 'font-display text-lg font-bold leading-tight text-rose-800';
+        nextBtn.className = 'btn-3d w-full py-3.5 px-5 rounded-2xl font-display text-lg font-bold text-white flex items-center justify-center gap-2 bg-teal-600 hover:bg-teal-700';
+      }
+
+      feedbackExplanation.textContent = q.explanation;
+
+      // Ubah label tombol jika ini soal terakhir
+      if (currentQuestionIndex === currentSessionQuestions.length - 1) {
+        nextBtnText.textContent = 'Lihat Nilai Akhir';
+      } else {
+        nextBtnText.textContent = 'Soal Berikutnya';
+      }
+
+      feedbackBox.classList.remove('hidden');
+
+      // Gulir lembut ke bawah agar kotak penjelasan terlihat jelas di layar HP kecil
+      setTimeout(() => {
+        feedbackBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 100);
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < currentSessionQuestions.length) {
+        renderCurrentQuestion();
+      } else {
+        showFinalResults();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * TAMPILAN HASIL AKHIR & CONFETTI
+     * ============================================================================
+     */
+    function showFinalResults() {
+      playFinishSound();
+
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+
+      const cfg = LEVEL_CONFIG[selectedLevelKey];
+      const totalQuestions = currentSessionQuestions.length;
+      const perSubjMax = cfg.perSubject;
+      const finalScore = getCurrentScaledScore();
+
+      // Update Badge Level di Layar Hasil
+      const resultLevelBadge = document.getElementById('resultLevelBadge');
+      resultLevelBadge.textContent = `${cfg.icon} ${cfg.label} (${totalQuestions} Soal)`;
+      resultLevelBadge.className = `px-3.5 py-1 rounded-full font-extrabold text-xs uppercase tracking-wider mb-1.5 border ${cfg.badgeClass}`;
+
+      document.getElementById('finalScoreNumber').textContent = finalScore;
+      document.getElementById('correctSummaryText').textContent = `Benar ${scoreCount} dari ${totalQuestions} soal`;
+
+      // Pesan Penyemangat Ceria sesuai nilai
+      const trophyEl = document.getElementById('resultTrophy');
+      const headingEl = document.getElementById('resultHeading');
+      const subtextEl = document.getElementById('resultSubtext');
+
+      if (finalScore >= 90) {
+        trophyEl.textContent = '🏆';
+        headingEl.textContent = 'Juara Cerdas Cermat!';
+        subtextEl.textContent = `Wah, luar biasa! Kamu menaklukkan ${cfg.label} dengan sangat hebat!`;
+        launchConfetti();
+      } else if (finalScore >= 70) {
+        trophyEl.textContent = '🌟';
+        headingEl.textContent = 'Keren & Hebat!';
+        subtextEl.textContent = 'Bagus sekali! Terus berlatih supaya nilaimu makin sempurna ya!';
+        launchConfetti();
+      } else if (finalScore >= 50) {
+        trophyEl.textContent = '👏';
+        headingEl.textContent = 'Semangat Belajar!';
+        subtextEl.textContent = 'Sudah cukup baik! Yuk coba main lagi dengan soal baru agar makin pintar!';
+      } else {
+        trophyEl.textContent = '💪';
+        headingEl.textContent = 'Jangan Menyerah Ya!';
+        subtextEl.textContent = 'Belajar sambil bermain itu seru! Ayo tekan Main Lagi untuk mencoba soal baru!';
+      }
+
+      // Render Rincian Benar per Mata Pelajaran
+      const breakdownContainer = document.getElementById('subjectBreakdown');
+      breakdownContainer.innerHTML = '';
+
+      SUBJECTS_LIST.forEach(subj => {
+        const correctInSubj = subjectScores[subj] || 0;
+        const style = SUBJECT_STYLES[subj];
+
+        const badgeColor =
+          correctInSubj === perSubjMax
+            ? 'bg-emerald-100 text-emerald-700'
+            : correctInSubj > 0
+            ? 'bg-amber-100 text-amber-700'
+            : 'bg-slate-100 text-slate-500';
+
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-100';
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="text-base">${style.icon}</span>
+            <span class="text-xs sm:text-sm font-bold text-slate-700">${subj}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg ${badgeColor}">
+              ${correctInSubj} / ${perSubjMax} Benar
+            </span>
+          </div>
+        `;
+        breakdownContainer.appendChild(row);
+      });
+
+      const usedSet = usedQuestionIdsByLevel[selectedLevelKey];
+      const remaining = QUESTION_BANK.length - usedSet.size;
+      document.getElementById('remainingPoolInfo').textContent =
+        remaining >= totalQuestions
+          ? `Tersedia ${remaining} soal baru pada ${cfg.label} yang belum kamu mainkan!`
+          : `Semua ${QUESTION_BANK.length} bank soal sudah dipelajari! Sesi berikutnya mengacak ulang seluruh bank soal.`;
+    }
+
+    function launchConfetti() {
+      const colors = ['#F59E0B', '#10B981', '#3B82F6', '#EC4899', '#8B5CF6'];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (Math.random() * 2 + 1.8) + 's';
+        piece.style.animationDelay = (Math.random() * 0.4) + 's';
+        document.body.appendChild(piece);
+
+        setTimeout(() => {
+          piece.remove();
+        }, 4200);
+      }
+    }
+
+    // Inisialisasi tampilan awal
+    updatePoolBadge();
+  </script>
+</body>
+</html>
